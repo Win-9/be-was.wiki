@@ -142,3 +142,25 @@ Controller는 Model과 View 사이에서 데이터 흐름을 제어한다. 사�
 * Model이나 View에 대해서 알고 있어야 한다.
 * Model이나 View의 변경을 모니터링 해야 한다.
 
+
+
+### Spring MVC
+스프링에서 제공하는 웹 모듈로 model, view, controller세가지 구성요소를 사용하여 다양한 HTTP Request를 처리하고 단순한 응답부터  REST형식의 응답까지 할 수 있는 프레임워크    
+
+
+![image](https://github.com/Win-9/be-was/assets/80390524/2ad0a20a-70ec-4fb7-b43e-13ff51ae78a2)   
+
+
+**DispathcerServlet**.  
+HttpServlet을 상속받아 사용하고 서블릿으로 동작한다.   
+모든 경로에 `urlPatterns='/'`에 대해 매핑한다.   
+
+서블릿이 호출되면 HttpServlet이 제공하는 service()가 호출된다.
+스프링 MVC는 FramworkServlet.service()를 시작으로 여러 메서드가 호출되면서 **DispacherServlet.doDispatch()**가 최종적으로 호출된다.   
+
+핸들러 매핑을 통해 URL에 매핑된 controller를 조회한다. 이를 실행할 수 있는 핸들러 어댑터를 조회한 후, 핸들러어댑터를 실행하게 된다.   
+실행이후, 행들러가 반환하는 정보를 ModelAndView로 변환하여 반환하여 ViewResolver를 찾아 실행한다.   
+VeiwResolver는 논리이름을 물리이름으로 변겨앟고 View객체를 찾아 반환한다.
+
+
+
