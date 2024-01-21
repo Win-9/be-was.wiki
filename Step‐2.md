@@ -47,8 +47,69 @@ HTTP는 서버로 어떤 데이터를 요청하면, 서버측에서는 알맞은
 - 인증
 - 로깅
 
+### HTTP의 흐름
+
+1. TCP연결을 연다. TCP 연결은 요청을 보내거나 응답을 받는 데 사용된다. 클라이언트는 새연결을 열거나 기존 연결을 재사용하거나 서버에 대한 여러 TCP연결을 열 수 있다.
+
+2. HTTP 메시지를 전송한다. HTTP메시지는 인간이 읽을 수 있다.
+
+```
+GET / HTTP/1.1
+Host: localhost
+Accept-Language: kr
+```
+
+3. 서버에 의해 전송된 응답을 읽어들인다.
+
+```
+HTTP/1.1 200 OK
+Date: Sat, 09 Oct 2010 14:28:02 GMT
+Server: Apache
+Last-Modified: Tue, 01 Dec 2009 20:18:22 GMT
+ETag: "51142bc1-7449-479b075b2891b"
+Accept-Ranges: bytes
+Content-Length: 29769
+Content-Type: text/html
+```
+
+4. 연결을 닫거나 다른 요청들을 위해 재사용한다.
+
+HTTP파이프라이닝이 활성화되면, 첫번째 응답을 완전히 수신할 때 까지 기다리지 않고 여러 요청을 보낼 수 있다.   
 
 
+### Request
+
+요청은 다음의 요소로 구성된다.
+
+![image](https://github.com/Win-9/be-was/assets/80390524/1fa7b1b7-80b9-4f07-81da-2057cd770cd9)   
+
+**HTTP 메소드**   
+클라이언트가 수행하려는 동작을 정의한 GET, POST, OPTIONS, HEAD등등의 단어.   
+일반적으로 클라이언트는 리소스를 가져오거나 폼의 데이터를 전송하려고 하지만 다른 동작을 요구할 수 있다.   
+
+**리소스경로**   
+프로토콜, 도메인또는 TCP포트인 요소들을 제거한 리소스의 URL.  
+
+**HTTP프로토콜 버전**   
+
+**서버에 추가정보를 전달하는 헤더**   
+
+
+### Response
+
+응답은 다음과 같이 구성된다.   
+
+![](https://developer.mozilla.org/ko/docs/Web/HTTP/Overview/http_response.png)   
+
+**HTTP 프로토콜의 버전**   
+
+**요청의 성공 여부와, 그 이유를 나타내는 상태코드**    
+
+**아무런 영향력이 없는, 상태 코드의 짧은 설명을 나타내는 상태 메시지**   
+
+**요청 헤더와 비슷한, HTTP 헤더들**   
+
+**선택 사항으로 가져온 리소스가 포함되는 본문**
 
 
 
