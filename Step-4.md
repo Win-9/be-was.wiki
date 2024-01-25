@@ -138,3 +138,112 @@ NIO는 다수의 Channel들을 하나의 thread를 사용해서 관리할 수 �
 
 반대로 클라이언트 수는 적고 데이터가 대용량이면서 순차처리가 되야 하는 경우는 IO로 구현하는 것이 좋다. NIO는 버퍼 할당 크기도 문제고,    
 모든 입출력 작업에 버퍼를 무조건 사용해야 하므로 즉시 처리하는 IO보다 복잡하다.   
+
+---
+
+## JVM
+
+java는 OS에 종속적이지 않다는 특징을 가진다. 종속받지 않고 실행되기 위해서는 Java를 실행시킬 수 있는 무언가가 필요한데, OS에 종속받지 않고 CPU가 자바를 인식 및 실행 할 수 있게 하는 가상 컴퓨터인 JVM이 필요하다.
+
+Java원시코드(.java)는 CPU가 인식하지 못하므로 이를 기계어로 컴파일 해주어야한다. 자바가 바로 OS가 인식하는 기계어로 컴파일되는 것이 아니라 JVM이 인식할 수 있는 java bytecode(.class)로 변환된다. 즉, 자바 컴파일러가 원시코드를 바이트콛로 변환시킨다. 해당 바이트코드 역시 기계어가 아니므로 JVM이 이를 OS가 이해할 수 있도록 해석해주어 이를 실행시킬 수 있다.
+
+**Byte Code**
+
+VM에서 돌아가는 실행 프로그램을 위한 이진 표현법. javac에 의해 변환된 코드의 명령어 크기가 1바이트라 자바 byte code라고 부른다. 이는 다시 바이너리코드로 변환된다.
+
+### JIT 컴파일
+
+JIT컴파일은 동적 번역이라고 한다. JIT 컴파일러는 프로그램이 실행하는 시점에 기계어로 번역하는 컴파일러이다. 이는 인터프리터가 느리다는 단점을 보완하기 위해 도입되었다.
+
+- 인터프리터 방식으로 실행하다가 적절한 시점에 바이트코드를 컴파일하여 기계어로 변경하고, 인터프리팅대신 기계어로 직접 실행하는 방식이다.
+    
+    
+
+기계어는 캐시에 보관하기 때문에 한번 컴파일된 코드는 빠르게 수행이 가능하다. JIT컴파일러가 컴파일하는하는 과정은 바이트코드를 인터프리팅하는 것보다 훨씬 오래 걸리므로 한번만 실행되는 코드라면 컴파일이 아닌 인터프리팅이 훨씬 유리하다.
+
+- 따라서 JIT을 사용하는 JVM들은 내부적으로 메소드들이 얼마나 자주 수행 되는지 체크하고 일정 정도를 넘을때에만 컴파일을 수행한다.
+    
+    
+    자바에서는 실제 바이트코드를 실행하는 시점에서 JVM이 바이트코드를 JIT 컴파일을 통해 기계어로 변환한다.
+    
+
+### JVM 구성요소
+
+JVM은 Class Loader, Execution Engine, Runtime Data Area로 이루어진다.
+
+**클래스로더**
+
+JVM 내로 클래스파일을 런타임에 클래스를 로드하고 링크하는 특징이 있다.   
+
+이 동적 로드를 담당하는 부분이 클래스로더이다. 
+
+1. Bootstrap Class Loader
+
+JVM 시작 시 가장 최초로 실행되는 클래스로더이다. 자바 클래스를 로드하는 것이 아닌 자바 클래스를 로드할 수 있는 자바 자체의 클래스 로더와 최소한의 자바 클래스(Object, class loader)만을 로드한다.
+
+- java 9이후 Jre라이브러리와 JDK 내부 클래스가 아닌 ClassLoader내 최상위 클래스들만 로드한다.
+    
+    
+1. Extension Class Loader
+
+부트스트랩 클래스 로더를 부모를 갖는 클래스 로더로서, 확장 자바 클래스들을 로드한다. 
+
+`java.ext.dirs`환경 변수에 설정된 디렉토리의 클래스 파일을 로드한다.
+
+1. System class Loader
+
+프로그램 실행 시 지정한 classPath에 있는 클래스 파일 혹은 jar에 속한 클래스들을 로드한다.
+
+**클래스로더의 동작방식**
+
+- JVM 메소드 영역에 클래스가 로드되어 있는지 확인한다.
+    - 로드되어 있지 않은 경우, System Class Loader에 클래스 로드를 요청한다.
+- System Class Loader는 Extension Loader에 요청 위임한다.
+- Extension Loader는 Bootstrap Class Loader에 요청을 위임한다.
+- Bootstrap Class Loader는 BootStrap classPath에 해당 클래스가 있는지 확인한다.
+- Extension Loader는 확장 classPath에 해당 클래스가 있는지 확인한다.
+- System class Loader는 시스템 classPath에 해당 클래스가 있는지 확인한다.
+    - 이 단계까지 클래스를 찾지 못하면 ClassNotFoundException을 발생시킨다.
+
+### 동적 클래스 로딩
+
+자바의 클래스 로딩은 클래스 참조 시점에 JVM에 코드가 링크되고, 실제 런타임 시점에 로딩되는 동적 로딩을 거친다. 런타임에 동적으로 클래스를 로딩한다는 것은 JVM이 미리 모든 클래스를 메소드 영역에 로딩하지 않는다는 것이다.
+
+**로드타임 동적로딩**
+
+하나의 클래스를 로드할 때 동적으로 다른 클래스를 로딩하는 것
+
+```java
+public class HelloWorld { 
+        public static void main(String[] args) { 
+                System.out.println("안녕하세요!"); 
+        } 
+}
+```
+
+1. JVM이 시작되고 Bootstrap Class Loader가 생성된 후에 모든 클래스가 상속받고 있는 Object클래스를 읽어온다.
+2. Class Loader는 명령 행에서 지정한 HelloWorld클래스를 로드하기 위해 .class를 읽는다.
+3. 로딩하는데 필요한 `java.lang.String`과 `java.lang.System` 을 로드한다.
+
+**런타임 동적로딩**
+
+클래스 로딩이 아닌, 코드를 실행하는 순간에 클래스를 로딩하는 것
+
+```java
+public class RuntimeLoading { 
+        public static void main(String[] args) { 
+                try { 
+                        Class cls = Class.forName(args[0]); 
+                        Object obj = cls.newInstance(); 
+                        Runnable r = (Runnable) obj; 
+                        r.run(); 
+                } catch (Exception e) {
+                        e.printStackTrace();
+                }
+        }
+}
+```
+
+1. .forName()이 실행되기 전 해당 클래스에서 어떤 클래스를 참조하는지 알 수 없다.
+2. main이 실행되고, forName()을 호출하는 순간에 해당 클래스를 로딩한다.
+
