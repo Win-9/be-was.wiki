@@ -141,15 +141,22 @@ NIO는 다수의 Channel들을 하나의 thread를 사용해서 관리할 수 �
 
 ---
 
+
 ## JVM
 
 java는 OS에 종속적이지 않다는 특징을 가진다. 종속받지 않고 실행되기 위해서는 Java를 실행시킬 수 있는 무언가가 필요한데, OS에 종속받지 않고 CPU가 자바를 인식 및 실행 할 수 있게 하는 가상 컴퓨터인 JVM이 필요하다.
 
 Java원시코드(.java)는 CPU가 인식하지 못하므로 이를 기계어로 컴파일 해주어야한다. 자바가 바로 OS가 인식하는 기계어로 컴파일되는 것이 아니라 JVM이 인식할 수 있는 java bytecode(.class)로 변환된다. 즉, 자바 컴파일러가 원시코드를 바이트콛로 변환시킨다. 해당 바이트코드 역시 기계어가 아니므로 JVM이 이를 OS가 이해할 수 있도록 해석해주어 이를 실행시킬 수 있다.
 
+
+
 **Byte Code**
 
 VM에서 돌아가는 실행 프로그램을 위한 이진 표현법. javac에 의해 변환된 코드의 명령어 크기가 1바이트라 자바 byte code라고 부른다. 이는 다시 바이너리코드로 변환된다.
+
+
+
+
 
 ### JIT 컴파일
 
@@ -165,11 +172,17 @@ JIT컴파일은 동적 번역이라고 한다. JIT 컴파일러는 프로그램�
     
     
     자바에서는 실제 바이트코드를 실행하는 시점에서 JVM이 바이트코드를 JIT 컴파일을 통해 기계어로 변환한다.
+
+
+
     
 
 ### JVM 구성요소
 
 JVM은 Class Loader, Execution Engine, Runtime Data Area로 이루어진다.
+
+
+
 
 **클래스로더**
 
@@ -184,15 +197,18 @@ JVM 시작 시 가장 최초로 실행되는 클래스로더이다. 자바 클�
 - java 9이후 Jre라이브러리와 JDK 내부 클래스가 아닌 ClassLoader내 최상위 클래스들만 로드한다.
     
     
-1. Extension Class Loader
+2. Extension Class Loader
 
 부트스트랩 클래스 로더를 부모를 갖는 클래스 로더로서, 확장 자바 클래스들을 로드한다. 
 
 `java.ext.dirs`환경 변수에 설정된 디렉토리의 클래스 파일을 로드한다.
 
-1. System class Loader
+3. System class Loader
 
 프로그램 실행 시 지정한 classPath에 있는 클래스 파일 혹은 jar에 속한 클래스들을 로드한다.
+
+
+
 
 **클래스로더의 동작방식**
 
@@ -205,9 +221,14 @@ JVM 시작 시 가장 최초로 실행되는 클래스로더이다. 자바 클�
 - System class Loader는 시스템 classPath에 해당 클래스가 있는지 확인한다.
     - 이 단계까지 클래스를 찾지 못하면 ClassNotFoundException을 발생시킨다.
 
+
+
 ### 동적 클래스 로딩
 
 자바의 클래스 로딩은 클래스 참조 시점에 JVM에 코드가 링크되고, 실제 런타임 시점에 로딩되는 동적 로딩을 거친다. 런타임에 동적으로 클래스를 로딩한다는 것은 JVM이 미리 모든 클래스를 메소드 영역에 로딩하지 않는다는 것이다.
+
+
+
 
 **로드타임 동적로딩**
 
@@ -224,6 +245,8 @@ public class HelloWorld {
 1. JVM이 시작되고 Bootstrap Class Loader가 생성된 후에 모든 클래스가 상속받고 있는 Object클래스를 읽어온다.
 2. Class Loader는 명령 행에서 지정한 HelloWorld클래스를 로드하기 위해 .class를 읽는다.
 3. 로딩하는데 필요한 `java.lang.String`과 `java.lang.System` 을 로드한다.
+
+
 
 **런타임 동적로딩**
 
